@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spam & Phishing Detector</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0d0f14;
+      color: #f3f4f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 640px;
+      background: #161922;
+      border: 1px solid #262b38;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; color: #ffffff; }
+    p.sub { margin: 0 0 20px; color: #9ca3af; font-size: 0.95rem; }
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      background: #0d0f14;
+      color: #f9fafb;
+      border: 1px solid #323848;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.95rem;
+      resize: vertical;
+      outline: none;
+    }
+    textarea:focus { border-color: #ef4444; }
+    button {
+      margin-top: 14px;
+      width: 100%;
+      padding: 12px;
+      background: #ef4444;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #dc2626; }
+    .result {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid;
+    }
+    .result.spam { background: rgba(239, 68, 68, 0.12); border-color: #ef4444; }
+    .result.safe { background: rgba(34, 197, 94, 0.12); border-color: #22c55e; }
+    .badge { font-weight: 700; font-size: 1.1rem; }
+    .spam .badge { color: #f87171; }
+    .safe .badge { color: #4ade80; }
+    ul { margin: 10px 0 0; padding-left: 20px; color: #d1d5db; }
+    li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Spam & Phishing Detector</h1>
+    <p class="sub">Paste an email or SMS message below to classify risk and inspect phishing indicators.</p>
+
+    <form method="POST">
+      <textarea name="message" placeholder="Paste suspicious email or text message here..." required>{{ message }}</textarea>
+      <button type="submit">Analyze Message</button>
+    </form>
+
+    {% if result %}
+      <div class="result {{ 'spam' if result.is_spam else 'safe' }}">
+        <div class="badge">{{ result.label }} ({{ result.confidence }}% confidence)</div>
+        <ul>
+          {% for clue in result.clues %}
+            <li>{{ clue }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>
