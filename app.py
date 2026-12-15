@@ -18,6 +18,17 @@ TRAINING_DATA = [
     ("Hi Mom, I reached the hostel safely. Will call you after dinner tonight.", "Safe"),
     ("Here are the notes from today's lecture along with the practice questions for Friday.", "Safe"),
     ("Your monthly electricity bill statement is ready to view in the official portal.", "Safe"),
+    # Day 1 additions (5 Spam / Phishing, 5 Safe)
+    ("OTP please, share the code now.", "Spam / Phishing"),
+    ("Send me your OTP please.", "Spam / Phishing"),
+    ("Please share your login password with me.", "Spam / Phishing"),
+    ("Sorry to bother you, could you send your password for a quick check?", "Spam / Phishing"),
+    ("Kindly reply with your PIN to verify.", "Spam / Phishing"),
+    ("Your OTP is 482910. Do not share it with anyone.", "Safe"),
+    ("On my way, reaching in 10 minutes.", "Safe"),
+    ("Can you send me the notes when you're free?", "Safe"),
+    ("Lunch at 1?", "Safe"),
+    ("Got your message, thanks!", "Safe"),
 ]
 
 STOPWORDS = {

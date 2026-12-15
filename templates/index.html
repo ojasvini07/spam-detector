@@ -3,91 +3,619 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Spam & Phishing Detector</title>
+  <title>Spam Detector</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
+    :root {
+      --bg-lavender: #f4f0fc;
+      --bg-soft: #ebe4fa;
+      --card-bg: #ffffff;
+      --surface-subtle: #f6f3fc;
+      --primary: #6b46c1;
+      --primary-hover: #5533a8;
+      --primary-soft: #ede6fb;
+      --text-dark: #251d3a;
+      --text-muted: #5c5470;
+      --border-soft: #e2d9f3;
+      --safe-bg: #ecfdf5;
+      --safe-border: #a7f3d0;
+      --safe-text: #065f46;
+      --spam-bg: #fef2f2;
+      --spam-border: #fecaca;
+      --spam-text: #991b1b;
+      --shadow-card: 0 18px 40px rgba(76, 48, 140, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-dark);
       min-height: 100vh;
-      background: #0d0f14;
-      color: #f3f4f6;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 24px;
+      background:
+        radial-gradient(circle at 8% 15%, rgba(167, 139, 250, 0.24), transparent 36%),
+        radial-gradient(circle at 92% 18%, rgba(196, 181, 253, 0.28), transparent 38%),
+        radial-gradient(circle at 85% 85%, rgba(167, 139, 250, 0.2), transparent 40%),
+        linear-gradient(180deg, var(--bg-lavender) 0%, #f8f6fd 55%, var(--bg-soft) 100%);
+      padding: 20px 18px 48px;
     }
-    .card {
-      width: 100%;
-      max-width: 640px;
-      background: #161922;
-      border: 1px solid #262b38;
-      border-radius: 14px;
-      padding: 28px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    }
-    h1 { margin: 0 0 6px; font-size: 1.5rem; color: #ffffff; }
-    p.sub { margin: 0 0 20px; color: #9ca3af; font-size: 0.95rem; }
-    textarea {
-      width: 100%;
-      min-height: 130px;
-      background: #0d0f14;
-      color: #f9fafb;
-      border: 1px solid #323848;
-      border-radius: 10px;
-      padding: 14px;
-      font-size: 0.95rem;
-      resize: vertical;
-      outline: none;
-    }
-    textarea:focus { border-color: #ef4444; }
+
+    a,
     button {
-      margin-top: 14px;
-      width: 100%;
-      padding: 12px;
-      background: #ef4444;
-      color: #ffffff;
-      border: none;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* Top Navbar */
+    .navbar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 8px 24px rgba(76, 48, 140, 0.05);
+      margin-bottom: 34px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-dark);
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
-      font-size: 1rem;
+      background: var(--primary);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-link.active,
+    .nav-link:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Hero Section */
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      text-align: left;
+      margin-bottom: 26px;
+      padding: 0 10px;
+    }
+
+    .hero-shield {
+      width: 78px;
+      height: 86px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Checker Card */
+    .checker-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 24px 28px 28px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 34px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+
+    .mode-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.2s ease;
     }
-    button:hover { background: #dc2626; }
-    .result {
-      margin-top: 22px;
-      padding: 18px;
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(107, 70, 193, 0.24);
+    }
+
+    .mode-tab:not(.active):hover {
+      background: var(--surface-subtle);
+      color: var(--text-dark);
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    .message-textarea {
+      width: 100%;
+      min-height: 132px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      border: 1.5px solid #d9cef0;
+      background: #ffffff;
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.5;
+      resize: vertical;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .message-textarea::placeholder {
+      color: #9b92b0;
+    }
+
+    .message-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(107, 70, 193, 0.12);
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+
+    .submit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 34px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(107, 70, 193, 0.28);
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .submit-btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Result Box */
+    .result-placeholder {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .result-box {
+      border-radius: 14px;
+      padding: 18px 20px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+    }
+
+    .result-box.is-safe {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+      color: var(--safe-text);
+    }
+
+    .result-box.is-spam {
+      background: var(--spam-bg);
+      border-color: var(--spam-border);
+      color: var(--spam-text);
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .result-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .confidence-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-dark);
+    }
+
+    .clues-list {
+      list-style: disc;
+      padding-left: 20px;
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    /* Feature Strip */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 44px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px 14px;
+      position: relative;
+    }
+
+    .feature-item:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: -8px;
+      top: 20%;
+      height: 60%;
+      width: 1px;
+      background: #d8cef0;
+    }
+
+    .feature-icon {
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
-      border: 1px solid;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
-    .result.spam { background: rgba(239, 68, 68, 0.12); border-color: #ef4444; }
-    .result.safe { background: rgba(34, 197, 94, 0.12); border-color: #22c55e; }
-    .badge { font-weight: 700; font-size: 1.1rem; }
-    .spam .badge { color: #f87171; }
-    .safe .badge { color: #4ade80; }
-    ul { margin: 10px 0 0; padding-left: 20px; color: #d1d5db; }
-    li { margin-bottom: 6px; }
+
+    .feature-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .feature-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Info Sections */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .info-card {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 20px 22px;
+    }
+
+    .info-card h2 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+      color: var(--text-dark);
+    }
+
+    .info-card p {
+      font-size: 0.93rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+      .features {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-item {
+        justify-content: flex-start;
+      }
+
+      .feature-item:not(:last-child)::after {
+        display: none;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .navbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .hero {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .checker-card {
+        padding: 18px 16px 22px;
+      }
+
+      .submit-btn {
+        width: 100%;
+      }
+    }
   </style>
 </head>
-<body>
-  <div class="card">
-    <h1>Spam & Phishing Detector</h1>
-    <p class="sub">Paste an email or SMS message below to classify risk and inspect phishing indicators.</p>
+<body id="home">
+  <div class="container">
+    <nav class="navbar" aria-label="Primary Navigation">
+      <a href="#home" class="brand">
+        <span class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+        </span>
+        <span>Spam Detector</span>
+      </a>
 
-    <form method="POST">
-      <textarea name="message" placeholder="Paste suspicious email or text message here..." required>{{ message }}</textarea>
-      <button type="submit">Analyze Message</button>
-    </form>
-
-    {% if result %}
-      <div class="result {{ 'spam' if result.is_spam else 'safe' }}">
-        <div class="badge">{{ result.label }} ({{ result.confidence }}% confidence)</div>
-        <ul>
-          {% for clue in result.clues %}
-            <li>{{ clue }}</li>
-          {% endfor %}
-        </ul>
+      <div class="nav-links">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#how-it-works" class="nav-link">How It Works</a>
       </div>
-    {% endif %}
+    </nav>
+
+    <header class="hero">
+      <div class="hero-shield" aria-hidden="true">
+        <svg width="74" height="82" viewBox="0 0 74 82" fill="none">
+          <path d="M37 4L10 15V37C10 56.2 21.5 72.6 37 78C52.5 72.6 64 56.2 64 37V15L37 4Z" fill="#7c5dfa" />
+          <path d="M37 11L16 19.6V37C16 52.2 25 65.2 37 69.8C49 65.2 58 52.2 58 37V19.6L37 11Z" fill="#5b38b8" />
+          <rect x="24" y="29" width="26" height="18" rx="3" fill="#ffffff" />
+          <path d="M25 30.5L37 39L49 30.5" stroke="#5b38b8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <div>
+        <h1>Spam Detector</h1>
+        <p>Paste your message or email below,<br />and let us check if it's spam or safe.</p>
+      </div>
+    </header>
+
+    <main class="checker-card">
+      <div class="mode-tabs" role="tablist" aria-label="Input Type">
+        <button type="button" class="mode-tab active" data-mode="message" aria-selected="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Check Message</span>
+        </button>
+
+        <button type="button" class="mode-tab" data-mode="email" aria-selected="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+          <span>Check Email</span>
+        </button>
+      </div>
+
+      <form method="POST" action="/">
+        <div class="input-group">
+          <label for="message-input" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">
+            Message or email text
+          </label>
+          <textarea
+            id="message-input"
+            name="message"
+            class="message-textarea"
+            placeholder="Type or paste your message here..."
+            required
+          >{{ message }}</textarea>
+        </div>
+
+        <div class="action-row">
+          <button type="submit" class="submit-btn">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <span>Check for Spam</span>
+          </button>
+        </div>
+      </form>
+
+      {% if result %}
+        <div class="result-box {{ 'is-spam' if result.is_spam else 'is-safe' }}" role="status" aria-live="polite">
+          <div class="result-header">
+            <span class="result-title">Result: {{ result.label }}</span>
+            <span class="confidence-pill">Confidence: {{ result.confidence }}%</span>
+          </div>
+          {% if result.clues %}
+            <ul class="clues-list">
+              {% for clue in result.clues %}
+                <li>{{ clue }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="result-placeholder" role="status" aria-live="polite">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b46c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span>Your result will appear here...</span>
+        </div>
+      {% endif %}
+    </main>
+
+    <section class="features" aria-label="Highlights">
+      <div class="feature-item">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="feature-title">Fast &amp; Easy</div>
+          <div class="feature-sub">Get instant results</div>
+        </div>
+      </div>
+
+      <div class="feature-item">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="feature-title">Reliable</div>
+          <div class="feature-sub">Trust our detection</div>
+        </div>
+      </div>
+
+      <div class="feature-item">
+        <div class="feature-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="feature-title">Secure</div>
+          <div class="feature-sub">Your data stays private</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-grid">
+      <article id="about" class="info-card">
+        <h2>About</h2>
+        <p>
+          Spam Detector is a lightweight Flask web tool designed to spot suspicious messages, phishing prompts, and credential requests while keeping everyday safe messages clear.
+        </p>
+      </article>
+
+      <article id="how-it-works" class="info-card">
+        <h2>How It Works</h2>
+        <p>
+          Your text is tokenized into words and bigrams, scored with a pure-Python TF-IDF Naive Bayes classifier, and checked for common red flags like links, urgency, or OTP/password requests.
+        </p>
+      </article>
+    </section>
   </div>
+
+  <script>
+    const tabs = document.querySelectorAll(".mode-tab");
+    const textarea = document.getElementById("message-input");
+
+    const placeholders = {
+      message: "Type or paste your message here...",
+      email: "Paste the email subject and body here to check for spam or phishing..."
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => {
+          t.classList.remove("active");
+          t.setAttribute("aria-selected", "false");
+        });
+        tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
+
+        const mode = tab.getAttribute("data-mode");
+        if (!textarea.value.trim()) {
+          textarea.placeholder = placeholders[mode] || placeholders.message;
+        }
+      });
+    });
+  </script>
 </body>
 </html>
