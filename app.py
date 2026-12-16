@@ -29,6 +29,19 @@ TRAINING_DATA = [
     ("Can you send me the notes when you're free?", "Safe"),
     ("Lunch at 1?", "Safe"),
     ("Got your message, thanks!", "Safe"),
+    # Day 2 additions (6 Spam / Phishing, 6 Safe)
+    ("Your account will be locked today unless you confirm your details at http://verify-now-auth.xyz", "Spam / Phishing"),
+    ("Dear customer, your refund is pending. Enter your card number and CVV here to receive it.", "Spam / Phishing"),
+    ("Hey, quick favor—can you send me your one-time passcode before it expires?", "Spam / Phishing"),
+    ("We noticed a payment failure on your subscription. Update billing info now to avoid suspension.", "Spam / Phishing"),
+    ("You have been selected for a special bonus! Reply with your UPI PIN to claim.", "Spam / Phishing"),
+    ("HR Notice: Please verify your portal password immediately using http://hr-portal-reset.com", "Spam / Phishing"),
+    ("Class is cancelled for today; enjoy your extra free time.", "Safe"),
+    ("Can you check if the lab is open around 3 PM?", "Safe"),
+    ("Thanks for helping out with the code earlier!", "Safe"),
+    ("I'll be offline for an hour while traveling, message you later.", "Safe"),
+    ("The assignment deadline has been extended to Friday evening.", "Safe"),
+    ("Let me know once you reach home safely.", "Safe"),
 ]
 
 STOPWORDS = {
